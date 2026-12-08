@@ -1,0 +1,44 @@
+# Render Blueprint: one web service runs the API AND serves the built React app (single origin, no CORS/cookie issues).
+# Deploy: Render dashboard -> New -> Blueprint -> select this GitHub repo.
+services:
+  - type: web
+    name: kitchenpro
+    runtime: node
+    plan: free
+    region: singapore
+    # --include=dev is REQUIRED: Render sets NODE_ENV=production, which would otherwise skip TypeScript/Vite and break the build.
+    buildCommand: npm install --include=dev && npm run build:render
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false            # paste your MongoDB Atlas connection string in the Render dashboard
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      # No SMTP yet -> verify accounts automatically. Set to "false" and fill SMTP_* once you add an email provider.
+      - key: AUTO_VERIFY_EMAIL
+        value: "true"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        value: KitchenPro <no-reply@example.com>
+      # Online payment (Razorpay) - paste your keys in the Render dashboard.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      # CLIENT_ORIGIN is optional on Render: it defaults to the service's own URL (RENDER_EXTERNAL_URL).

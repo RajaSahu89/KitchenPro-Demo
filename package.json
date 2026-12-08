@@ -1,0 +1,26 @@
+{
+  "name": "kitchenpro",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names \"API,WEB\" --prefix-colors \"cyan,magenta\" \"npm:dev:api\" \"npm:dev:web\"",
+    "build": "npm run build -w @kitchenpro/api && npm run build -w @kitchenpro/web",
+    "test": "npm run test -w @kitchenpro/api",
+    "typecheck": "npm run typecheck -w @kitchenpro/api && npm run typecheck -w @kitchenpro/web",
+    "dev:api": "npm run dev -w @kitchenpro/api",
+    "dev:web": "npm run dev -w @kitchenpro/web",
+    "start": "npm run build && concurrently --kill-others --names \"API,WEB\" --prefix-colors \"cyan,magenta\" \"npm:start -w @kitchenpro/api\" \"npm:preview -w @kitchenpro/web\"",
+    "build:render": "npm run build -w @kitchenpro/api && npm run build -w @kitchenpro/web",
+    "start:prod": "npm run start -w @kitchenpro/api",
+    "setup": "node scripts/setup.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
